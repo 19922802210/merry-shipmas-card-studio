@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#091914" />
+  <title>Merry Shipmas — AI Christmas Card Studio</title>
+  <meta name="description" content="Craft personalized festive Christmas cards with offline AI-crafted greetings, live art templates, PNG download, and instant share links." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23091914'/%3E%3Cpolygon points='32,10 14,48 50,48' fill='%231E7B50'/%3E%3Ccircle cx='32' cy='10' r='5' fill='%23E4BE68'/%3E%3Crect x='28' y='48' width='8' height='8' fill='%23C92A35'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="js/greetings.js"></script>
+  <script defer src="js/cards.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <!-- Ambient Snowfall Layer -->
+  <div class="snow-layer" aria-hidden="true">
+    <span class="flake f1"></span>
+    <span class="flake f2"></span>
+    <span class="flake f3"></span>
+    <span class="flake f4"></span>
+    <span class="flake f5"></span>
+    <span class="flake f6"></span>
+    <span class="flake f7"></span>
+    <span class="flake f8"></span>
+    <span class="flake f9"></span>
+    <span class="flake f10"></span>
+    <span class="flake f11"></span>
+    <span class="flake f12"></span>
+  </div>
+
+  <!-- Top Fairy-Light Garland Bar -->
+  <div class="fairy-garland" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="page-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand-badge">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span>YULETIDE ATELIER · OFFLINE STUDIO</span>
+      </div>
+      <h1 class="site-title">Merry Shipmas Card Studio</h1>
+      <p class="site-subtitle">
+        Craft a bespoke Christmas card &amp; heartfelt greeting in under a second — switch art styles live, export crisp PNGs, or share a magic link.
+      </p>
+    </header>
+
+    <!-- Shared Card Welcome Banner (hidden unless opened via #card=...) -->
+    <div id="shared-banner" class="shared-banner" hidden>
+      <div class="shared-banner-text">
+        <span class="shared-icon" aria-hidden="true">🎁</span>
+        <div>
+          <strong>Someone sent you a custom Christmas card!</strong>
+          <span>View it below, download as PNG, or customize your own reply.</span>
+        </div>
+      </div>
+      <button type="button" id="dismiss-shared-btn" class="btn-ghost btn-sm">Create Your Own</button>
+    </div>
+
+    <!-- Main 2-Column Responsive Studio -->
+    <main class="studio-grid">
+      <!-- Left Deck: Card Composer Form -->
+      <section class="panel composer-panel" aria-labelledby="composer-heading">
+        <div class="panel-head">
+          <h2 id="composer-heading" class="panel-title">1. Personalize Your Card</h2>
+          <span class="status-pill">Instant · Works Offline</span>
+        </div>
+
+        <form id="card-form" class="composer-form" novalidate>
+          <!-- Recipient -->
+          <div class="field-group">
+            <label for="recipient-input" class="field-label">Recipient name (To)</label>
+            <input
+              id="recipient-input"
+              name="recipient"
+              type="text"
+              class="text-input"
+              maxlength="42"
+              placeholder="e.g., Mom, Best Friend, Alex, Colleague..."
+              value="Mom"
+              autocomplete="off"
+            />
+            <div class="chip-row" id="recipient-chips" role="group" aria-label="Quick recipient suggestions"></div>
+          </div>
+
+          <!-- From / Signature -->
+          <div class="field-group">
+            <label for="from-input" class="field-label">Your name (From) <span class="optional-tag">(optional)</span></label>
+            <input
+              id="from-input"
+              name="from"
+              type="text"
+              class="text-input"
+              maxlength="42"
+              placeholder="Your name (e.g., Alex)"
+              autocomplete="off"
+            />
+          </div>
+
+          <!-- Mood / Style -->
+          <div class="field-group">
+            <span class="field-label" id="mood-group-label">Choose a mood &amp; tone</span>
+            <div class="mood-grid" id="mood-grid" role="radiogroup" aria-labelledby="mood-group-label"></div>
+          </div>
+
+          <!-- Optional Custom Message -->
+          <div class="field-group">
+            <div class="label-row">
+              <label for="custom-message" class="field-label">Personal note to weave in <span class="optional-tag">(optional)</span></label>
+              <span class="char-hint" id="custom-char-count">0 / 180</span>
+            </div>
+            <textarea
+              id="custom-message"
+              name="customMessage"
+              class="text-input text-area"
+              rows="3"
+              maxlength="180"
+              placeholder="e.g., Thanks for making every Sunday dinner unforgettable."
+            ></textarea>
+          </div>
+
+          <!-- Generate CTA -->
+          <div class="generate-row">
+            <button type="submit" id="generate-btn" class="btn-primary">
+              <span class="btn-sparkle" aria-hidden="true">✨</span>
+              <span>New greeting</span>
+            </button>
+            <button type="button" id="remix-btn" class="btn-secondary" title="Pick a fresh greeting variation">
+              <span aria-hidden="true">🎲</span>
+              <span>Remix</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Stage: Live Card Preview, Templates, Greeting & Export -->
+      <section class="stage-column" id="preview-stage" aria-labelledby="stage-heading">
+        <!-- Template Switcher Bar -->
+        <div class="panel template-bar">
+          <div class="template-bar-head">
+            <h2 id="stage-heading" class="panel-title">2. Choose Card Artwork</h2>
+            <span class="live-badge">Updates Live</span>
+          </div>
+          <div class="template-grid" id="template-switcher" role="radiogroup" aria-label="Card templates"></div>
+        </div>
+
+        <!-- Card Canvas Frame -->
+        <div class="card-stage-wrapper">
+          <div class="card-tilt-frame" id="card-tilt-frame">
+            <div class="sparkle-burst" id="sparkle-burst" aria-hidden="true"></div>
+            <div id="card-svg-container" class="card-svg-container" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Export Actions directly under the preview (peer-feedback fix: no scrolling to find them) -->
+        <div class="action-bar">
+          <button type="button" id="download-png-btn" class="btn-gold">
+            <span aria-hidden="true">⬇</span>
+            <span>Download PNG</span>
+          </button>
+          <button type="button" id="copy-text-btn" class="btn-outline">
+            <span aria-hidden="true">📋</span>
+            <span>Copy Greeting</span>
+          </button>
+          <button type="button" id="copy-link-btn" class="btn-outline">
+            <span aria-hidden="true">🔗</span>
+            <span>Share / Copy Link</span>
+          </button>
+        </div>
+
+        <!-- Generated Greeting Box + Export Actions -->
+        <div class="panel greeting-panel">
+          <div class="panel-head">
+            <h3 class="panel-title-sm">Crafted Greeting <span class="sentence-badge" id="sentence-badge">3 sentences</span></h3>
+            <span class="edit-hint">Edit text to fine-tune live</span>
+          </div>
+          <label for="greeting-editor" class="sr-only">Editable greeting text</label>
+          <textarea id="greeting-editor" class="greeting-editor" rows="4" spellcheck="true"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Made for Merry Shipmas</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
